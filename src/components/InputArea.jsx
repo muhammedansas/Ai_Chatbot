@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import { Paperclip, ArrowUp } from 'lucide-react';
 
 export default function InputArea({ input, setInput, onSubmit, isDisabled }) {
@@ -34,12 +34,12 @@ export default function InputArea({ input, setInput, onSubmit, isDisabled }) {
         }}
         className="w-full max-w-3xl"
       >
-        <div className="relative flex items-end gap-2 p-1.5 bg-input-bg border border-glass-border rounded-2xl focus-within:border-accent-blue/50 focus-within:ring-1 focus-within:ring-accent-blue/50 transition-all shadow-lg min-h-[52px]">
+        <div className="relative flex items-end gap-2 p-1.5 bg-input-bg border border-zinc-800 rounded-2xl focus-within:border-zinc-700 transition-all shadow-lg min-h-[52px]">
           {/* Attachment Button */}
           <button
             type="button"
             onClick={handleAttachment}
-            className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-colors shrink-0 mb-0.5"
+            className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 transition-colors shrink-0 mb-0.5"
             title="Attach file"
           >
             <Paperclip className="w-5 h-5" />
@@ -53,7 +53,7 @@ export default function InputArea({ input, setInput, onSubmit, isDisabled }) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Message AI Assistant..."
-            className="flex-1 max-h-[180px] bg-transparent text-[15px] text-white placeholder-gray-500 focus:outline-none resize-none py-2 px-1 leading-normal overflow-y-auto"
+            className="flex-1 max-h-[180px] bg-transparent text-[15px] text-zinc-100 placeholder-zinc-500 focus:outline-none resize-none py-2 px-1 leading-normal overflow-y-auto"
             style={{ height: 'auto' }}
           />
 
@@ -63,8 +63,8 @@ export default function InputArea({ input, setInput, onSubmit, isDisabled }) {
             disabled={!input.trim() || isDisabled}
             className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all shrink-0 mb-0.5 ${
               input.trim() && !isDisabled
-                ? 'bg-white text-black hover:opacity-90 active:scale-95 shadow-md'
-                : 'bg-white/5 text-gray-600 cursor-not-allowed'
+                ? 'bg-zinc-100 text-zinc-950 hover:bg-white active:scale-95 shadow-md font-semibold'
+                : 'bg-zinc-800/40 text-zinc-600 cursor-not-allowed'
             }`}
           >
             <ArrowUp className="w-5 h-5 stroke-[2.5]" />

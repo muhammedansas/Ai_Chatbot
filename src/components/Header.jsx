@@ -1,12 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Menu, ChevronDown, Cpu, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Menu, ChevronDown, Cpu } from 'lucide-react';
 import { FREE_MODELS } from '../services/api';
 
 export default function Header({ 
   selectedModelIndex, 
   onSelectModel, 
-  hasApiKey, 
-  onOpenSettings,
   onToggleMobileSidebar 
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -87,29 +85,8 @@ export default function Header({
         </div>
       </div>
 
-      {/* Right side: API Key Status Indicators */}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={onOpenSettings}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
-            hasApiKey
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
-              : 'bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20 animate-pulse'
-          }`}
-        >
-          {hasApiKey ? (
-            <>
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>API Key Connected</span>
-            </>
-          ) : (
-            <>
-              <ShieldAlert className="w-3.5 h-3.5" />
-              <span>Configure API Key</span>
-            </>
-          )}
-        </button>
-      </div>
+      {/* Right side: Empty for clean balance */}
+      <div className="flex items-center gap-2"></div>
     </header>
   );
 }

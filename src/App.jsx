@@ -1,76 +1,64 @@
-import React, { useState, useEffect } from 'react';
+/* eslint-disable react-hooks/purity */
+import { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import ChatWindow from './components/ChatWindow';
 import InputArea from './components/InputArea';
-import SettingsModal from './components/SettingsModal';
 import { fetchChatResponse, executeMultimodalAPI } from './services/api';
 
-// Pre-filled fallback API key from original script.js
-const DEFAULT_API_KEY = import.meta.env.API_TOKEN;
-
 export default function App() {
-  const [chats, setChats] = useState([]);
-  const [activeChatId, setActiveChatId] = useState(null);
-  const [apiKey, setApiKey] = useState('');
-  const [selectedModelIndex, setSelectedModelIndex] = useState('auto');
-  const [input, setInput] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-
-  // Initialize and load state from localStorage
-  useEffect(() => {
+  const [chats, setChats] = useState(() => {
     const savedChats = localStorage.getItem('ai_chats');
-    const savedActiveId = localStorage.getItem('ai_active_chat_id');
-    const savedApiKey = localStorage.getItem('ai_api_key');
-    const savedModelIdx = localStorage.getItem('ai_selected_model_index');
+    if (savedChats) return JSON.parse(savedChats);
+    
+    const firstChatId = 'chat_' + Date.now();
+    const initialChats = [{
+      id: firstChatId,
+      title: 'New chat',
+      messages: []
+    }];
+    localStorage.setItem('ai_chats', JSON.stringify(initialChats));
+    localStorage.setItem('ai_active_chat_id', firstChatId);
+    return initialChats;
+  });
 
+  const [activeChatId, setActiveChatId] = useState(() => {
+    const savedActiveId = localStorage.getItem('ai_active_chat_id');
+    const savedChats = localStorage.getItem('ai_chats');
     if (savedChats) {
       const parsed = JSON.parse(savedChats);
-      setChats(parsed);
       if (savedActiveId && parsed.some(c => c.id === savedActiveId)) {
-        setActiveChatId(savedActiveId);
+        return savedActiveId;
       } else if (parsed.length > 0) {
-        setActiveChatId(parsed[0].id);
+        return parsed[0].id;
       }
-    } else {
-      // Create first empty chat
-      const firstChatId = 'chat_' + Date.now();
-      const initialChats = [{
-        id: firstChatId,
-        title: 'New chat',
-        messages: []
-      }];
-      setChats(initialChats);
-      setActiveChatId(firstChatId);
-      localStorage.setItem('ai_chats', JSON.stringify(initialChats));
-      localStorage.setItem('ai_active_chat_id', firstChatId);
     }
+    const savedActiveIdAfterInit = localStorage.getItem('ai_active_chat_id');
+    return savedActiveIdAfterInit || null;
+  });
 
-    // Set API Key: Use saved key, fallback to default key, then save to localStorage if missing
-    if (savedApiKey) {
-      setApiKey(savedApiKey);
-    } else {
-      setApiKey(DEFAULT_API_KEY);
-      localStorage.setItem('ai_api_key', DEFAULT_API_KEY);
-    }
-
+  const [selectedModelIndex, setSelectedModelIndex] = useState(() => {
+    const savedModelIdx = localStorage.getItem('ai_selected_model_index');
     if (savedModelIdx !== null) {
-      setSelectedModelIndex(savedModelIdx === 'auto' ? 'auto' : parseInt(savedModelIdx, 10));
+      return savedModelIdx === 'auto' ? 'auto' : parseInt(savedModelIdx, 10);
     }
-  }, []);
+    return 'auto';
+  });
+
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Save changes to chats
-  const updateChatsState = (newChats) => {
-    setChats(newChats);
-    localStorage.setItem('ai_chats', JSON.stringify(newChats));
+  const updateChatsState = (updateFn) => {
+    setChats(prevChats => {
+      const newChats = typeof updateFn === 'function' ? updateFn(prevChats) : updateFn;
+      localStorage.setItem('ai_chats', JSON.stringify(newChats));
+      return newChats;
+    });
   };
 
-  const handleSaveApiKey = (key) => {
-    setApiKey(key);
-    localStorage.setItem('ai_api_key', key);
-  };
+  // API key is handled directly via environment variables
 
   const handleSelectModel = (val) => {
     setSelectedModelIndex(val);
@@ -164,7 +152,7 @@ export default function App() {
           return { role: 'user', content: msg.content };
         } else {
           // Re-create the expected JSON format the model returns so it retains memory
-          let rawJson = '';
+          let rawJson;
           if (msg.type === 'image') {
             rawJson = JSON.stringify({ type: 'image', prompt: msg.prompt });
           } else if (msg.type === 'video') {
@@ -181,7 +169,6 @@ export default function App() {
       // Fetch chatbot text response
       const apiResponse = await fetchChatResponse(
         historyForAPI,
-        apiKey,
         selectedModelIndex,
         (rotatedModelIdx) => {
           // Callback if model rotated in auto mode
@@ -198,7 +185,7 @@ export default function App() {
         } else {
           parsedData = JSON.parse(apiResponse.rawContent);
         }
-      } catch (e) {
+      } catch {
         // Fallback to text mode
         parsedData = { type: 'text', content: apiResponse.rawContent };
       }
@@ -230,7 +217,7 @@ export default function App() {
 
         // Fetch image asynchronously
         try {
-          const imgUrl = await executeMultimodalAPI(parsedData, apiKey);
+          const imgUrl = await executeMultimodalAPI(parsedData);
           updateAIMessage(imageLoaderMsgId, { mediaUrl: imgUrl, loading: false });
         } catch (err) {
           updateAIMessage(imageLoaderMsgId, { error: err.message, loading: false });
@@ -251,7 +238,7 @@ export default function App() {
 
         // Fetch GIPHY GIF asynchronously
         try {
-          const gifData = await executeMultimodalAPI(parsedData, apiKey);
+          const gifData = await executeMultimodalAPI(parsedData);
           updateAIMessage(videoLoaderMsgId, {
             mediaUrl: gifData.gifUrl,
             prompt: gifData.title,
@@ -285,30 +272,32 @@ export default function App() {
 
   // Helper to append AI messages
   const addAIMessage = (newMsg) => {
-    const updatedChatsList = chats.map(c => {
-      if (c.id === activeChatId) {
-        return {
-          ...c,
-          messages: [...c.messages, newMsg]
-        };
-      }
-      return c;
-    });
-    updateChatsState(updatedChatsList);
+    updateChatsState(prevChats => 
+      prevChats.map(c => {
+        if (c.id === activeChatId) {
+          return {
+            ...c,
+            messages: [...c.messages, newMsg]
+          };
+        }
+        return c;
+      })
+    );
   };
 
   // Helper to update specific asynchronous AI message contents
   const updateAIMessage = (msgId, properties) => {
-    const updatedChatsList = chats.map(c => {
-      if (c.id === activeChatId) {
-        return {
-          ...c,
-          messages: c.messages.map(m => m.id === msgId ? { ...m, ...properties } : m)
-        };
-      }
-      return c;
-    });
-    updateChatsState(updatedChatsList);
+    updateChatsState(prevChats =>
+      prevChats.map(c => {
+        if (c.id === activeChatId) {
+          return {
+            ...c,
+            messages: c.messages.map(m => m.id === msgId ? { ...m, ...properties } : m)
+          };
+        }
+        return c;
+      })
+    );
   };
 
   const activeChat = chats.find(c => c.id === activeChatId);
@@ -324,7 +313,6 @@ export default function App() {
           onNewChat={handleNewChat}
           onDeleteChat={handleDeleteChat}
           onRenameChat={handleRenameChat}
-          onOpenSettings={() => setSettingsOpen(true)}
         />
       </div>
 
@@ -344,10 +332,6 @@ export default function App() {
               onNewChat={handleNewChat}
               onDeleteChat={handleDeleteChat}
               onRenameChat={handleRenameChat}
-              onOpenSettings={() => {
-                setSettingsOpen(true);
-                setMobileSidebarOpen(false);
-              }}
             />
           </div>
         </div>
@@ -358,15 +342,12 @@ export default function App() {
         <Header
           selectedModelIndex={selectedModelIndex}
           onSelectModel={handleSelectModel}
-          hasApiKey={!!apiKey && apiKey !== DEFAULT_API_KEY}
-          onOpenSettings={() => setSettingsOpen(true)}
           onToggleMobileSidebar={() => setMobileSidebarOpen(!mobileSidebarOpen)}
         />
 
         <ChatWindow
           messages={activeChat ? activeChat.messages : []}
           isTyping={isTyping}
-          apiKey={apiKey}
           onSelectSuggestion={handleSendMessage}
         />
 
@@ -377,14 +358,6 @@ export default function App() {
           isDisabled={isTyping}
         />
       </div>
-
-      {/* Settings Modal */}
-      <SettingsModal
-        isOpen={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        apiKey={apiKey}
-        onSaveApiKey={handleSaveApiKey}
-      />
     </div>
   );
 }

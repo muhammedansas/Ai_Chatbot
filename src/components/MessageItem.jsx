@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Sparkles, Copy, Check, Play, VolumeX, Download, Image as ImageIcon, Film, Music, AlertTriangle, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Sparkles, Copy, Check, Play, VolumeX, Download, Image as ImageIcon, Film, Music, AlertTriangle } from 'lucide-react';
 import { marked } from 'marked';
 import Prism from 'prismjs';
 
@@ -10,21 +10,13 @@ import 'prismjs/components/prism-javascript';
 import 'prismjs/components/prism-css';
 import 'prismjs/components/prism-bash';
 
-export default function MessageItem({ message, apiKey, onTriggerAudio }) {
+export default function MessageItem({ message }) {
   const containerRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [showFullImage, setShowFullImage] = useState(false);
 
-  // Setup Prism syntax highlighting on mount/content change
-  useEffect(() => {
-    if (message.role === 'assistant' && message.type === 'text' && containerRef.current) {
-      Prism.highlightAllUnder(containerRef.current);
-      addCopyButtonsToCodeBlocks();
-    }
-  }, [message.content, message.type]);
-
-  const addCopyButtonsToCodeBlocks = () => {
+  function addCopyButtonsToCodeBlocks() {
     if (!containerRef.current) return;
     const preBlocks = containerRef.current.querySelectorAll('pre');
     preBlocks.forEach((pre) => {
@@ -51,7 +43,15 @@ export default function MessageItem({ message, apiKey, onTriggerAudio }) {
 
       pre.appendChild(button);
     });
-  };
+  }
+
+  // Setup Prism syntax highlighting on mount/content change
+  useEffect(() => {
+    if (message.role === 'assistant' && message.type === 'text' && containerRef.current) {
+      Prism.highlightAllUnder(containerRef.current);
+      addCopyButtonsToCodeBlocks();
+    }
+  }, [message.content, message.type, message.role]);
 
   const copyText = () => {
     navigator.clipboard.writeText(message.content);
@@ -128,8 +128,8 @@ export default function MessageItem({ message, apiKey, onTriggerAudio }) {
     if (message.type === 'image') {
       return (
         <div className="space-y-2 mt-2">
-          <div className="flex items-center gap-2 text-xs text-gray-400">
-            <ImageIcon className="w-4 h-4 text-accent-blue" />
+          <div className="flex items-center gap-2 text-xs text-zinc-400 font-medium">
+            <ImageIcon className="w-4 h-4 text-zinc-400" />
             <span>Generated AI Image</span>
           </div>
           <div className="relative group rounded-2xl overflow-hidden glass-effect border border-glass-border max-w-xl shadow-2xl">
@@ -143,7 +143,7 @@ export default function MessageItem({ message, apiKey, onTriggerAudio }) {
             <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
               <a
                 href={message.mediaUrl}
-                download={`ai_image_${Date.now()}.png`}
+                download={`ai_image_${message.id}.png`}
                 target="_blank"
                 rel="noreferrer"
                 className="p-2 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm transition-colors"
@@ -181,8 +181,8 @@ export default function MessageItem({ message, apiKey, onTriggerAudio }) {
     if (message.type === 'video') {
       return (
         <div className="space-y-2 mt-2">
-          <div className="flex items-center gap-2 text-xs text-gray-400">
-            <Film className="w-4 h-4 text-accent-purple" />
+          <div className="flex items-center gap-2 text-xs text-zinc-400 font-medium">
+            <Film className="w-4 h-4 text-zinc-400" />
             <span>Animated GIF via GIPHY</span>
           </div>
           <div className="rounded-xl overflow-hidden glass-effect border border-glass-border max-w-md shadow-lg">
@@ -201,34 +201,34 @@ export default function MessageItem({ message, apiKey, onTriggerAudio }) {
     if (message.type === 'audio') {
       return (
         <div className="space-y-2 mt-2">
-          <div className="flex items-center gap-2 text-xs text-gray-400">
-            <Music className="w-4 h-4 text-accent-purple" />
+          <div className="flex items-center gap-2 text-xs text-zinc-400 font-medium">
+            <Music className="w-4 h-4 text-zinc-400" />
             <span>AI Audio Player</span>
           </div>
-          <div className="flex items-center gap-4 p-4 rounded-2xl glass-effect border border-glass-border max-w-md">
+          <div className="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/40 border border-zinc-800 max-w-md shadow-sm">
             <button
               onClick={handlePlayAudio}
-              className={`w-12 h-12 rounded-full flex items-center justify-center text-white transition-all shrink-0 ${
+              className={`w-10 h-10 rounded-full flex items-center justify-center transition-all shrink-0 ${
                 isPlayingAudio 
-                  ? 'bg-rose-500 hover:bg-rose-600 animate-pulse' 
-                  : 'bg-gradient-to-tr from-accent-blue to-accent-purple hover:scale-105 shadow-lg'
+                  ? 'bg-zinc-850 border border-zinc-700 text-zinc-300 animate-pulse hover:bg-zinc-800' 
+                  : 'bg-zinc-100 hover:bg-white text-zinc-950 shadow-md hover:scale-105'
               }`}
             >
-              {isPlayingAudio ? <VolumeX className="w-5 h-5" /> : <Play className="w-5 h-5 fill-white ml-0.5" />}
+              {isPlayingAudio ? <VolumeX className="w-4.5 h-4.5" /> : <Play className="w-4.5 h-4.5 fill-current ml-0.5" />}
             </button>
             
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-semibold text-white">Text-to-Speech Activated</div>
-              <div className="text-xs text-gray-400 truncate mt-0.5 font-medium">"{message.prompt}"</div>
+              <div className="text-sm font-semibold text-zinc-200">Text-to-Speech Activated</div>
+              <div className="text-xs text-zinc-400 truncate mt-0.5 font-medium">"{message.prompt}"</div>
               
               {/* Visualizer bars */}
               {isPlayingAudio && (
-                <div className="flex items-end gap-0.5 h-3 mt-2">
-                  <span className="w-0.5 bg-accent-blue audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.1s' }} />
-                  <span className="w-0.5 bg-accent-purple audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.4s' }} />
-                  <span className="w-0.5 bg-accent-blue audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.2s' }} />
-                  <span className="w-0.5 bg-accent-purple audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.5s' }} />
-                  <span className="w-0.5 bg-accent-blue audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.3s' }} />
+                <div className="flex items-end gap-0.5 h-2.5 mt-2">
+                  <span className="w-0.5 bg-zinc-400 audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.1s' }} />
+                  <span className="w-0.5 bg-zinc-500 audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.4s' }} />
+                  <span className="w-0.5 bg-zinc-400 audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.2s' }} />
+                  <span className="w-0.5 bg-zinc-500 audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.5s' }} />
+                  <span className="w-0.5 bg-zinc-400 audio-visualizer-bar h-full rounded-full origin-bottom" style={{ animationDelay: '0.3s' }} />
                 </div>
               )}
             </div>
@@ -256,8 +256,8 @@ export default function MessageItem({ message, apiKey, onTriggerAudio }) {
     }`}>
       {/* AI Avatar */}
       {!isUser && (
-        <div className="w-8 h-8 rounded-full border border-glass-border bg-sidebar-bg flex items-center justify-center text-white shrink-0 mt-0.5 shadow-md">
-          <Sparkles className="w-4 h-4 text-accent-blue" />
+        <div className="w-8 h-8 rounded-full border border-zinc-800 bg-zinc-900 flex items-center justify-center text-zinc-350 shrink-0 mt-0.5 shadow-sm">
+          <Sparkles className="w-4 h-4 text-zinc-400" />
         </div>
       )}
 

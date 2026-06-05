@@ -30,13 +30,13 @@ Follow these strict rules based on the user's request:
 /**
  * Fetch chat completion from OpenRouter with fallback model rotation
  * @param {Array} history - Message history
- * @param {string} apiKey - OpenRouter API key
  * @param {number|string} modelSelection - Index of the selected model, or 'auto'
  * @param {function} onModelChange - Callback to inform UI when model changes due to rotation
  */
-export async function fetchChatResponse(history, apiKey, modelSelection, onModelChange) {
+export async function fetchChatResponse(history, modelSelection, onModelChange) {
+  const apiKey = import.meta.env.API_TOKEN;
   if (!apiKey) {
-    throw new Error('API Key is not set. Please set it in the Settings.');
+    throw new Error('API_TOKEN is missing in the .env file. Please define it to use the AI chatbot.');
   }
 
   // Prepend system prompt if not present
@@ -47,7 +47,7 @@ export async function fetchChatResponse(history, apiKey, modelSelection, onModel
   }
 
   // Determine models to try
-  let modelsToTry = [];
+  let modelsToTry;
   let startIndex = 0;
 
   if (modelSelection === 'auto' || modelSelection === undefined || modelSelection === null) {
@@ -140,12 +140,12 @@ export async function fetchChatResponse(history, apiKey, modelSelection, onModel
 /**
  * Execute multimodal generation APIs (flux for image, giphy for video, speech for audio)
  * @param {Object} aiIntent - The parsed JSON structure from the AI
- * @param {string} apiKey - The OpenRouter API key
  */
-export async function executeMultimodalAPI(aiIntent, apiKey) {
+export async function executeMultimodalAPI(aiIntent) {
+  const apiKey = import.meta.env.API_TOKEN;
   switch (aiIntent.type) {
     case 'image': {
-      if (!apiKey) throw new Error('API Key required for image generation');
+      if (!apiKey) throw new Error('API_TOKEN is missing in the .env file. Required for image generation.');
       
       const response = await fetch(API_URL, {
         method: 'POST',

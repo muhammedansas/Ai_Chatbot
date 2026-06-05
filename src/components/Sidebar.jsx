@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Plus, MessageSquare, Trash2, Edit2, Check, X, Settings, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, MessageSquare, Trash2, Edit2, Check, X, Sparkles } from 'lucide-react';
 
 export default function Sidebar({ 
   chats, 
@@ -7,8 +7,7 @@ export default function Sidebar({
   onSelectChat, 
   onNewChat, 
   onDeleteChat, 
-  onRenameChat, 
-  onOpenSettings 
+  onRenameChat 
 }) {
   const [editingChatId, setEditingChatId] = useState(null);
   const [editTitle, setEditTitle] = useState('');
@@ -36,13 +35,13 @@ export default function Sidebar({
   return (
     <aside className="w-[260px] h-full bg-sidebar-bg border-r border-glass-border flex flex-col shrink-0 overflow-hidden select-none">
       {/* App Logo/Header */}
-      <div className="p-4 flex items-center gap-2 border-b border-glass-border">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-accent-blue to-accent-purple flex items-center justify-center text-white font-bold">
-          <Sparkles className="w-4 h-4 text-white" />
+      <div className="p-4 flex items-center gap-2 border-b border-glass-border bg-sidebar-bg">
+        <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700/60 flex items-center justify-center text-zinc-100 font-bold shadow-sm">
+          <Sparkles className="w-4 h-4 text-zinc-300" />
         </div>
         <div>
-          <h1 className="text-sm font-semibold text-white tracking-wide">All-in-One AI</h1>
-          <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Multi-Modal Hub</p>
+          <h1 className="text-sm font-semibold text-zinc-100 tracking-wide">All-in-One AI</h1>
+          <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">Multi-Modal Hub</p>
         </div>
       </div>
 
@@ -50,9 +49,9 @@ export default function Sidebar({
       <div className="p-3">
         <button
           onClick={onNewChat}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-accent-blue/10 to-accent-purple/10 border border-accent-blue/30 hover:border-accent-blue/60 text-white hover:bg-gradient-to-r hover:from-accent-blue/20 hover:to-accent-purple/20 rounded-xl transition-all duration-300 font-medium text-sm group"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-900 border border-zinc-800 hover:border-zinc-700/80 text-zinc-200 hover:text-white hover:bg-zinc-800/20 rounded-xl transition-all duration-200 font-semibold text-sm group shadow-sm"
         >
-          <Plus className="w-4 h-4 text-accent-blue group-hover:scale-110 transition-transform" />
+          <Plus className="w-4 h-4 text-zinc-400 group-hover:text-zinc-200 group-hover:scale-105 transition-transform" />
           New chat
         </button>
       </div>
@@ -77,12 +76,12 @@ export default function Sidebar({
                 onClick={() => !isEditing && onSelectChat(chat.id)}
                 className={`group flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
                   isActive 
-                    ? 'bg-gradient-to-r from-accent-blue/20 to-accent-purple/5 border border-accent-blue/30 text-white shadow-inner' 
-                    : 'text-gray-400 hover:bg-white/[0.04] hover:text-white border border-transparent'
+                    ? 'bg-zinc-800 border border-zinc-700/60 text-white shadow-sm' 
+                    : 'text-zinc-400 hover:bg-white/[0.02] hover:text-white border border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <MessageSquare className={`w-4.5 h-4.5 shrink-0 ${isActive ? 'text-accent-blue' : 'text-gray-500'}`} />
+                  <MessageSquare className={`w-4 h-4 shrink-0 ${isActive ? 'text-zinc-200' : 'text-zinc-500'}`} />
                   {isEditing ? (
                     <input
                       type="text"
@@ -146,17 +145,9 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* Sidebar Footer with Settings Button */}
-      <div className="p-3 border-t border-glass-border">
-        <button
-          onClick={onOpenSettings}
-          className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/[0.04] transition-all font-medium text-sm border border-transparent"
-        >
-          <div className="flex items-center gap-2.5">
-            <Settings className="w-4.5 h-4.5" />
-            Settings
-          </div>
-        </button>
+      {/* Sidebar Footer: Simple copyright / version */}
+      <div className="p-3.5 border-t border-glass-border flex items-center justify-center">
+        <span className="text-[10px] text-zinc-600 font-medium tracking-wide">All-in-One AI v1.0</span>
       </div>
     </aside>
   );
