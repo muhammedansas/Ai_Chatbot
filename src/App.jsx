@@ -48,6 +48,11 @@ export default function App() {
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+
+  const handleToggleSidebar = () => {
+    setDesktopSidebarOpen(prev => !prev);
+  };
 
   // Save changes to chats
   const updateChatsState = (updateFn) => {
@@ -303,9 +308,11 @@ export default function App() {
   const activeChat = chats.find(c => c.id === activeChatId);
 
   return (
-    <div className="flex h-screen w-screen bg-chat-bg overflow-hidden text-gray-200">
+    <div className="flex h-dvh w-screen bg-chat-bg overflow-hidden text-gray-200">
       {/* Desktop Sidebar */}
-      <div className="hidden md:block h-full">
+      <div className={`hidden md:block h-full transition-[width] duration-300 ease-in-out overflow-hidden ${
+        desktopSidebarOpen ? 'w-[260px]' : 'w-0'
+      }`}>
         <Sidebar
           chats={chats}
           activeChatId={activeChatId}
@@ -342,6 +349,7 @@ export default function App() {
         <Header
           selectedModelIndex={selectedModelIndex}
           onSelectModel={handleSelectModel}
+          onToggleSidebar={handleToggleSidebar}
           onToggleMobileSidebar={() => setMobileSidebarOpen(!mobileSidebarOpen)}
         />
 

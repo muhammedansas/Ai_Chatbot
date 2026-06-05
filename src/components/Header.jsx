@@ -5,6 +5,7 @@ import { FREE_MODELS } from '../services/api';
 export default function Header({ 
   selectedModelIndex, 
   onSelectModel, 
+  onToggleSidebar,
   onToggleMobileSidebar 
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -27,11 +28,18 @@ export default function Header({
 
   return (
     <header className="h-[60px] border-b border-glass-border flex items-center justify-between px-4 md:px-6 shrink-0 z-20 bg-chat-bg/85 backdrop-blur-md">
-      {/* Left side: Hamburger (mobile) + Model selector */}
+      {/* Left side: Hamburger + Model selector */}
       <div className="flex items-center gap-3">
         <button
-          onClick={onToggleMobileSidebar}
-          className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 md:hidden transition-colors"
+          onClick={() => {
+            if (window.innerWidth >= 768) {
+              onToggleSidebar();
+            } else {
+              onToggleMobileSidebar();
+            }
+          }}
+          className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          title="Toggle sidebar"
         >
           <Menu className="w-5 h-5" />
         </button>

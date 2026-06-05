@@ -19,7 +19,7 @@ body {
   background-color: var(--color-chat-bg);
   color: #ececec;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
